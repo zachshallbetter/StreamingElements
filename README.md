@@ -1,124 +1,50 @@
-# Comprehensive Guide to Animation Management System
+# StreamingElements
 
-## Overview
-This guide provides a detailed overview of the Animation Management System designed to handle complex animations on HTML elements using CSS. It covers the system's architecture, usage, and features, ensuring developers can effectively implement and extend the system.
+A small browser-side JavaScript prototype for running sequences of CSS class animations on HTML elements, with a demo page. It is unfinished: as of this commit the `src/` modules do not load (see [Status and limitations](#status-and-limitations)).
 
-## System Components
+## What the code is meant to do
 
-### 1. **Animator Class**
-Responsible for managing the sequence and execution of animations on a single HTML element. It supports operations like start, pause, resume, and reset animations.
+Plain ES modules, no dependencies and no build step. The pieces in `src/`:
 
-### 2. **AnimationFactory Class**
-Creates an animation controller with a sequence of animations and control parameters such as loop count, speed, and transitions. It uses the Animator class to apply animations.
+- `Animator` (`animator.js`): takes an element and a list of `{ className, duration }` steps. `startAnimation()` adds each class in turn for its duration, then removes it; `pauseAnimation()`, `resumeAnimation()`, `resetAnimation()` and `setAnimationsSequence()` control playback.
+- `configModule` (`configHandler.js`): two default sequences, `itemAddition` (`fadeIn`, `expand`, `settle`; speed 1.5) and `global` (`fadeInGlobal`, `expandGlobal`, `settleGlobal`; speed 1), plus the interaction types `click`, `mouseover` and `mouseout`.
+- `AnimationEngine` (`animationEngine.js`), `AnimationController` (`animationManager.js`, default export) and `EventManager` (`eventManager.js`): wire animation steps to DOM events.
+- `InteractionHandler` (`interactionHandler.js`): adds a CSS class named after the interaction (`click`, `mouseover`, ...) to an element and removes it after one second.
+- `setupAnimationPackage(element, configType)` (`src/index.js`): the intended entry point. It returns `{ animator, start, configure }` for one element.
 
-### 3. **AnimationEngine Class**
-Acts as a higher-level controller that uses AnimationFactory to manage animations. It can schedule animations to start on specific events and configure animation parameters.
+`index.html` and `index.js` are the demo: four boxes, three of which `index.js` wires to `setupAnimationPackage` with the `itemAddition` or `global` sequence and starts on an `interaction` event. `style.css` holds the page styles.
 
-### 4. **EventManager Class**
-Manages event listeners for animation-related events, allowing for adding and removing event listeners efficiently.
+## Running the demo
 
-### 5. **InteractionHandler Class**
-Handles user interactions by applying specific CSS classes to elements based on the interaction type, supporting dynamic and responsive animations.
+The repository has no `package.json`. Serve the root with any static file server (the entry point is an ES module, so `file://` will not work) and open `index.html`:
 
-## Features
-
-- **Dynamic Animation Sequencing**: Configure sequences of animations with varying durations and styles.
-- **Event-Driven Animations**: Trigger animations based on user interactions like clicks or hovers.
-- **Control Parameters**: Adjust the speed, loop count, and transitions of animations dynamically.
-- **Robust Error Handling**: Type validation and error handling to ensure stability and predictability.
-
-## Usage
-
-### Setting Up
-To utilize the animation system, import the necessary classes and configure the animation sequences and event listeners as shown below:
-
-```javascript:index.js
-import { setupAnimationPackage } from './index.js';
-
-document.addEventListener('DOMContentLoaded', () => {
-    const elements = [
-        { elementId: 'item', configType: 'itemAddition' },
-        { elementId: 'newItem', configType: 'global' },
-    ];
-
-    elements.forEach(({ elementId, configType }) => {
-        const domElement = document.getElementById(elementId);
-        const { animator, start } = setupAnimationPackage(domElement, configType);
-
-        domElement.addEventListener('interaction', (event) => {
-            console.log(`Interaction of type ${event.type} detected on element ${elementId}`);
-            start();
-        });
-    });
-});
+```bash
+python3 -m http.server 8000
 ```
 
-### Configuring Animations
-Define animation sequences and control parameters in the `configModule`. This module allows for easy customization and extension of animation configurations.
-
-```javascript:src/configHandler.js
-export const configModule = (() => {
-    const defaultAnimationConfigs = {
-        itemAddition: {
-            animationSequence: [
-                { className: 'fadeIn', duration: 300 },
-                { className: 'expand', duration: 200 },
-            ],
-            controlParams: { loopCount: 1, speed: 1.5 },
-        },
-    };
-
-    return {
-        defaultAnimationConfigs,
-    };
-});
-```
-
-### Handling Interactions
-Use the `InteractionHandler` to manage how animations respond to user interactions. This class applies CSS classes dynamically based on the interaction type.
-
-```javascript:src/interactionHandler.js
-export class InteractionHandler {
-    constructor(domElement, interactionTypes) {
-        this.#domElement = domElement;
-        this.#interactionTypes = interactionTypes;
-    }
-
-    handleInteraction(interactionType) {
-        if (this.#interactionTypes.has(interactionType)) {
-            this.#applyInteractionClass(interactionType);
-            this.#resetClassAfterTimeout(interactionType);
-        }
-    }
-}
-```
-
-## Best Practices
-
-- **Modularity**: Keep animation configurations and sequences modular for easy maintenance and updates.
-- **Error Handling**: Implement robust error handling to prevent runtime issues and ensure a smooth user experience.
-- **Performance Optimization**: Optimize animation performance by minimizing reflows and repaints, using techniques like CSS transform and opacity changes.
-
-## Conclusion
-This Animation Management System provides a robust and flexible framework for managing complex animations in web applications. By following the guidelines and utilizing the provided classes, developers can create interactive and visually appealing web applications.
-
-## Repository map
-
-- `index.html`, `style.css`: the demo page, "Interactive Animation Showcase".
-- `index.js`: the demo entry point; wires the demo elements to `setupAnimationPackage`.
-- `src/`: the animation system (`animator.js`, `animationEngine.js`, `animationManager.js`, `configHandler.js`, `eventManager.js`, `interactionHandler.js`, and the `index.js` entry that exports `setupAnimationPackage`).
-- `data.json`: data file (currently an empty array).
-- `test/test.js`: a demo script for `InteractiveElement`, not wired to a test runner (see Verification).
-
-## Verification
-
-The repository has no `package.json`, build step, linter or test runner, so there is no automated check to run. To check a change by hand, serve the repository root with any static file server (the entry point is an ES module, so `index.html` will not work from a `file://` URL), open `index.html`, click the demo items, and watch the browser console.
-
-`test/test.js` is not a runnable test: it imports `./animation/animator.js/index.js`, a path that does not exist in the repository.
+The demo does not currently work; see below.
 
 ## Status and limitations
 
-Early-stage. The repository has one tag, `v0.1.0`, and no automated tests. The usage examples above are illustrative and the demo page has not been verified to run end to end, so treat the API as unstable.
+Early-stage prototype, tagged `v0.1.0`, with no automated tests. Checked by importing `src/index.js` in Node 26:
+
+- `src/animationEngine.js` imports `EventManager` from `eventManager.js`, which declares the class but does not export it, so the module graph fails to load.
+- `src/index.js` reads `configModule.animationConfigs`, but `configModule` exposes `defaultAnimationConfigs`, so `setupAnimationPackage` could not find a configuration even once the import is fixed.
+- `configHandler.js` and `animationEngine.js` import each other.
+- `src/animationEngine.js` uses `Animator` without importing it.
+- `test/test.js` imports `./animation/animator.js/index.js`, which does not exist, and no test runner is configured.
+- `index.html` has a fourth box (`anotherItem`) that `index.js` never wires up.
+
+Treat the API as unstable.
+
+## Repository map
+
+- `index.html`, `style.css`, `index.js`: the demo page.
+- `src/`: the animation modules listed above.
+- `data.json`: data file (currently an empty array).
+- `test/test.js`: an unrunnable demo script for `InteractiveElement`.
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) and [CHANGELOG.md](CHANGELOG.md).
 
 ## License
 
