@@ -1,6 +1,6 @@
 # StreamingElements
 
-A small browser-side JavaScript prototype for running sequences of CSS class animations on HTML elements, with a demo page. The demo exercises the two built-in sequences.
+**Sequence CSS class animations on HTML elements.** This browser prototype includes a demo with two built-in sequences you can play by clicking or using the keyboard.
 
 ## Animation modules
 
