@@ -12,7 +12,7 @@ export const setupAnimationPackage = (targetElement, configType) => {
     }
 
     // Create the animation engine using the provided configuration type
-    const animationConfig = configModule.animationConfigs[configType];
+    const animationConfig = configModule.defaultAnimationConfigs[configType];
     if (!animationConfig) {
         throw new Error(`Failed to find animation configuration for the provided configuration type: ${configType}`);
     }

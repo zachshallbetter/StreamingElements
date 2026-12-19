@@ -3,6 +3,7 @@ export class Animator {
     #animations;
     #currentAnimationIndex = 0;
     #isPaused = false;
+    #isRunning = false;
 
     constructor({ item, animations }) {
         if (!item || !(item instanceof HTMLElement)) {
@@ -43,6 +44,7 @@ export class Animator {
                 if (this.#currentAnimationIndex < this.#animations.length) {
                     this.#executeAnimation();
                 } else {
+                    this.#isRunning = false;
                     this.#currentAnimationIndex = 0; // Reset to allow animations to be replayed
                 }
             }, duration);
@@ -58,7 +60,8 @@ export class Animator {
     };
 
     startAnimation = () => {
-        if (!this.#isPaused && this.#currentAnimationIndex === 0) {
+        if (!this.#isPaused && !this.#isRunning && this.#animations.length > 0) {
+            this.#isRunning = true;
             this.#executeAnimation();
         }
     };
@@ -79,6 +82,7 @@ export class Animator {
     resetAnimation = () => {
         this.#currentAnimationIndex = 0;
         this.#isPaused = false;
+        this.#isRunning = false;
         requestAnimationFrame(() => {
             this.#item.className = ''; // Remove all animation classes
         });
