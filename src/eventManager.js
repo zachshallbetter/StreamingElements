@@ -1,5 +1,5 @@
 // EventManager.js
-class EventManager {
+export class EventManager {
     constructor() {
         this.listeners = new Map();
     }

@@ -1,3 +1,4 @@
+import { Animator } from './animator.js';
 import { configModule } from './configHandler.js'
 import { EventManager } from './eventManager.js'; // Importing the EventManager class
 

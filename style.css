@@ -4,11 +4,11 @@
   position: absolute;
 }
 
-#item, #newItem {
+#item, #extraItem {
   background-color: var(--item-color, red);
 }
 
-#newItem {
+#newItem, #anotherItem {
   background-color: var(--new-item-color, blue);
 }
 
@@ -65,4 +65,32 @@
 @keyframes deleteAnimation {
   from { opacity: 1; }
   to { opacity: 0; }
+}
+
+.fadeIn { animation: showItem 300ms ease-out; }
+.expand { animation: expandItem 200ms ease-out; }
+.settle { animation: settleItem 100ms ease-out; }
+.fadeInGlobal { animation: showItem 500ms ease-out; }
+.expandGlobal { animation: expandItem 400ms ease-out; }
+.settleGlobal { animation: settleItem 300ms ease-out; }
+
+@keyframes showItem {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes expandItem {
+  from { transform: scale(1); }
+  to { transform: scale(1.1); }
+}
+
+@keyframes settleItem {
+  from { transform: scale(1.1); }
+  to { transform: scale(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fadeIn, .expand, .settle, .fadeInGlobal, .expandGlobal, .settleGlobal {
+    animation: none;
+  }
 }
